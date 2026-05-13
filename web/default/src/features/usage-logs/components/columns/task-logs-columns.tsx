@@ -208,14 +208,27 @@ export function useTaskLogsColumns(isAdmin: boolean): ColumnDef<TaskLog>[] {
       ),
       cell: ({ row }) => {
         const status = row.getValue('status') as string
+        const log = row.original
         return (
-          <StatusBadge
-            label={t(taskStatusMapper.getLabel(status, status || 'Submitting'))}
-            variant={taskStatusMapper.getVariant(status)}
-            size='sm'
-            copyable={false}
-            showDot
-          />
+          <div className='flex flex-col gap-1'>
+            <StatusBadge
+              label={t(
+                taskStatusMapper.getLabel(status, status || 'Submitting')
+              )}
+              variant={taskStatusMapper.getVariant(status)}
+              size='sm'
+              copyable={false}
+              showDot
+            />
+            {log.billing_source === 'enterprise' && (
+              <StatusBadge
+                label={t('Enterprise')}
+                variant='success'
+                size='sm'
+                copyable={false}
+              />
+            )}
+          </div>
         )
       },
       meta: { label: t('Status') },

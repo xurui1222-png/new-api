@@ -88,8 +88,8 @@ export function CommonLogsFilterBar<TData>(
     if (searchParams.group) next.group = searchParams.group
     if (searchParams.username) next.username = searchParams.username
     if (searchParams.requestId) next.requestId = searchParams.requestId
-    if (searchParams.upstreamRequestId)
-      next.upstreamRequestId = searchParams.upstreamRequestId
+    if (searchParams.billingSource)
+      next.billingSource = searchParams.billingSource
 
     if (Object.keys(next).length > 0) {
       setFilters((prev) => ({ ...prev, ...next }))
@@ -108,7 +108,7 @@ export function CommonLogsFilterBar<TData>(
     searchParams.group,
     searchParams.username,
     searchParams.requestId,
-    searchParams.upstreamRequestId,
+    searchParams.billingSource,
     searchParams.type,
   ])
 
@@ -165,7 +165,7 @@ export function CommonLogsFilterBar<TData>(
     !!filters.username ||
     !!filters.channel ||
     !!filters.requestId ||
-    !!filters.upstreamRequestId
+    !!filters.billingSource
 
   const hasAdditionalFilters =
     !!filters.model || !!filters.group || !!logType || hasExpandedFilters
@@ -294,15 +294,31 @@ export function CommonLogsFilterBar<TData>(
             onKeyDown={handleKeyDown}
             className={inputClass}
           />
-          <Input
-            placeholder={t('Upstream Request ID')}
-            value={filters.upstreamRequestId || ''}
-            onChange={(e) =>
-              handleChange('upstreamRequestId', e.target.value)
-            }
-            onKeyDown={handleKeyDown}
-            className={inputClass}
-          />
+          {isAdmin && (
+            <Select
+              items={[
+                { value: 'all', label: t('All Billing Sources') },
+                { value: 'enterprise', label: t('Enterprise') },
+              ]}
+              value={filters.billingSource || ''}
+              onValueChange={(value) =>
+                handleChange(
+                  'billingSource',
+                  value && value !== 'all' ? value : undefined
+                )
+              }
+            >
+              <SelectTrigger className={inputClass}>
+                <SelectValue placeholder={t('All Billing Sources')} />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                <SelectGroup>
+                  <SelectItem value='all'>{t('All Billing Sources')}</SelectItem>
+                  <SelectItem value='enterprise'>{t('Enterprise')}</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          )}
         </>
       }
       hasExpandedActiveFilters={hasExpandedFilters}

@@ -159,6 +159,43 @@ export function useUsersColumns(): ColumnDef<User>[] {
       meta: { label: t('Status'), mobileBadge: true },
     },
     {
+      id: 'enterprise',
+      accessorFn: (user) => user.enterprise_account?.status ?? 'none',
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title={t('Enterprise')} />
+      ),
+      cell: ({ row }) => {
+        const account = row.original.enterprise_account
+        if (!account) {
+          return (
+            <StatusBadge
+              label={t('Not enabled')}
+              variant='neutral'
+              copyable={false}
+            />
+          )
+        }
+        return (
+          <div className='flex min-w-[150px] flex-col gap-1'>
+            <StatusBadge
+              label={t(account.status === 'enabled' ? 'Enabled' : 'Disabled')}
+              variant={account.status === 'enabled' ? 'success' : 'warning'}
+              copyable={false}
+            />
+            <span className='text-muted-foreground truncate text-xs'>
+              {account.cmp_account_id}
+            </span>
+          </div>
+        )
+      },
+      filterFn: (row, id, value) => {
+        const state = String(row.getValue(id))
+        return value.includes(state)
+      },
+      enableSorting: false,
+      meta: { label: t('Enterprise'), mobileHidden: true },
+    },
+    {
       id: 'quota',
       accessorKey: 'quota',
       header: ({ column }) => (

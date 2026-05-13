@@ -23,6 +23,14 @@ import { type Table } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 import { useIsAdmin } from '@/hooks/use-admin'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { DataTableToolbar } from '@/components/data-table'
 import { buildSearchParams } from '../lib/filter'
 import { getDefaultTimeRange } from '../lib/utils'
@@ -83,6 +91,9 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
       ...(searchParams.channel
         ? { channel: String(searchParams.channel) }
         : {}),
+      ...(searchParams.billingSource
+        ? { billingSource: searchParams.billingSource }
+        : {}),
     }
     const next: TaskLogsFilters =
       props.logCategory === 'drawing'
@@ -102,6 +113,7 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
     searchParams.endTime,
     searchParams.channel,
     searchParams.filter,
+    searchParams.billingSource,
   ])
 
   const handleChange = useCallback(
@@ -161,7 +173,8 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
       ? t('Filter by Midjourney task ID')
       : t('Filter by task ID')
   const inputClass = 'w-full sm:w-[180px] lg:w-[200px]'
-  const hasAdditionalFilters = !!filterValue || !!filters.channel
+  const hasAdditionalFilters =
+    !!filterValue || !!filters.channel || !!filters.billingSource
 
   return (
     <DataTableToolbar
@@ -195,6 +208,31 @@ export function TaskLogsFilterBar<TData>(props: TaskLogsFilterBarProps<TData>) {
               onKeyDown={handleKeyDown}
               className={inputClass}
             />
+          )}
+          {props.logCategory === 'task' && isAdmin && (
+            <Select
+              items={[
+                { value: 'all', label: t('All Billing Sources') },
+                { value: 'enterprise', label: t('Enterprise') },
+              ]}
+              value={(filters as TaskLogFilters).billingSource || ''}
+              onValueChange={(value) =>
+                handleChange(
+                  'billingSource',
+                  value && value !== 'all' ? value : undefined
+                )
+              }
+            >
+              <SelectTrigger className={inputClass}>
+                <SelectValue placeholder={t('All Billing Sources')} />
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                <SelectGroup>
+                  <SelectItem value='all'>{t('All Billing Sources')}</SelectItem>
+                  <SelectItem value='enterprise'>{t('Enterprise')}</SelectItem>
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           )}
         </>
       }

@@ -239,6 +239,7 @@ func GetAllUsers(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	attachEnterpriseAccounts(users)
 
 	pageInfo.SetTotal(int(total))
 	pageInfo.SetItems(users)
@@ -256,6 +257,7 @@ func SearchUsers(c *gin.Context) {
 		common.ApiError(c, err)
 		return
 	}
+	attachEnterpriseAccounts(users)
 
 	pageInfo.SetTotal(int(total))
 	pageInfo.SetItems(users)
@@ -279,6 +281,7 @@ func GetUser(c *gin.Context) {
 		common.ApiErrorI18n(c, i18n.MsgUserNoPermissionSameLevel)
 		return
 	}
+	attachEnterpriseAccount(user)
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",
@@ -416,6 +419,12 @@ func GetSelf(c *gin.Context) {
 		"sidebar_modules":   userSetting.SidebarModules, // 正确提取sidebar_modules字段
 		"permissions":       permissions,                // 新增权限字段
 	}
+	if account, ok, err := service.EnterpriseAccountForUser(user.Id); err == nil && ok {
+		responseData["is_enterprise_user"] = true
+		responseData["enterprise_account"] = account
+	} else {
+		responseData["is_enterprise_user"] = false
+	}
 
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
@@ -451,6 +460,44 @@ func calculateUserPermissions(userRole int) map[string]interface{} {
 	}
 
 	return permissions
+}
+
+func attachEnterpriseAccount(user *model.User) {
+	if user == nil {
+		return
+	}
+	account, ok, err := service.EnterpriseAccountForUser(user.Id)
+	if err == nil && ok {
+		user.EnterpriseAccount = account
+	}
+}
+
+func attachEnterpriseAccounts(users []*model.User) {
+	if len(users) == 0 {
+		return
+	}
+	userIds := make([]int, 0, len(users))
+	userMap := make(map[int]*model.User, len(users))
+	for _, user := range users {
+		if user == nil {
+			continue
+		}
+		userIds = append(userIds, user.Id)
+		userMap[user.Id] = user
+	}
+	if len(userIds) == 0 {
+		return
+	}
+	var accounts []model.EnterpriseAccount
+	if err := model.DB.Where("user_id IN ?", userIds).Find(&accounts).Error; err != nil {
+		return
+	}
+	for i := range accounts {
+		account := accounts[i]
+		if user, ok := userMap[account.UserId]; ok {
+			user.EnterpriseAccount = &account
+		}
+	}
 }
 
 // 根据用户角色生成默认的边栏配置
@@ -523,6 +570,15 @@ func GetUserModels(c *gin.Context) {
 	user, err := model.GetUserCache(id)
 	if err != nil {
 		common.ApiError(c, err)
+		return
+	}
+	if service.IsEnterpriseUser(id) {
+		models, err := service.EnterpriseAvailableModels(id)
+		if err != nil {
+			common.ApiError(c, err)
+			return
+		}
+		common.ApiSuccess(c, models)
 		return
 	}
 	groups := service.GetUserUsableGroups(user.Group)

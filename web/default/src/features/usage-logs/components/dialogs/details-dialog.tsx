@@ -411,6 +411,7 @@ export function DetailsDialog(props: DetailsDialogProps) {
   const isTopup = props.log.type === 1
   const isManage = props.log.type === 3
   const isSubscription = other?.billing_source === 'subscription'
+  const isEnterprise = other?.billing_source === 'enterprise'
   const isTieredBilling =
     isConsume &&
     !isViolation &&
@@ -980,6 +981,31 @@ export function DetailsDialog(props: DetailsDialogProps) {
                     label={t('Remaining')}
                     value={`${formatLogQuota(other.subscription_remain)}${other.subscription_total != null ? ` / ${formatLogQuota(other.subscription_total)}` : ''}`}
                     mono
+                  />
+                )}
+              </DetailSection>
+            )}
+
+            {isEnterprise && other && (
+              <DetailSection label={t('Enterprise Billing')}>
+                {other.enterprise_usage_id != null && (
+                  <DetailRow
+                    label={t('Enterprise Usage ID')}
+                    value={`#${other.enterprise_usage_id}`}
+                    mono
+                  />
+                )}
+                {other.enterprise_amount_cents != null && (
+                  <DetailRow
+                    label={t('Enterprise Amount')}
+                    value={`¥${(other.enterprise_amount_cents / 100).toFixed(2)}`}
+                    mono
+                  />
+                )}
+                {other.enterprise_settlement_error && (
+                  <DetailRow
+                    label={t('Settlement Error')}
+                    value={other.enterprise_settlement_error}
                   />
                 )}
               </DetailSection>

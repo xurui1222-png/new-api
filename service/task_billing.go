@@ -50,18 +50,23 @@ func LogTaskConsumption(c *gin.Context, info *relaycommon.RelayInfo) {
 		other["is_model_mapped"] = true
 		other["upstream_model_name"] = info.UpstreamModelName
 	}
+	quota := info.PriceData.Quota
+	if info.BillingSource == BillingSourceEnterprise {
+		other = AddEnterpriseBillingOtherInfo(other, nil)
+		quota = 0
+	}
 	model.RecordConsumeLog(c, info.UserId, model.RecordConsumeLogParams{
 		ChannelId: info.ChannelId,
 		ModelName: info.OriginModelName,
 		TokenName: tokenName,
-		Quota:     info.PriceData.Quota,
+		Quota:     quota,
 		Content:   logContent,
 		TokenId:   info.TokenId,
 		Group:     info.UsingGroup,
 		Other:     other,
 	})
-	model.UpdateUserUsedQuotaAndRequestCount(info.UserId, info.PriceData.Quota)
-	model.UpdateChannelUsedQuota(info.ChannelId, info.PriceData.Quota)
+	model.UpdateUserUsedQuotaAndRequestCount(info.UserId, quota)
+	model.UpdateChannelUsedQuota(info.ChannelId, quota)
 }
 
 // ---------------------------------------------------------------------------
@@ -84,8 +89,15 @@ func taskIsSubscription(task *model.Task) bool {
 	return task.PrivateData.BillingSource == BillingSourceSubscription && task.PrivateData.SubscriptionId > 0
 }
 
+func taskIsEnterprise(task *model.Task) bool {
+	return task.PrivateData.BillingSource == BillingSourceEnterprise
+}
+
 // taskAdjustFunding 调整任务的资金来源（钱包或订阅），delta > 0 表示扣费，delta < 0 表示退还。
 func taskAdjustFunding(task *model.Task, delta int) error {
+	if taskIsEnterprise(task) {
+		return nil
+	}
 	if taskIsSubscription(task) {
 		return model.PostConsumeUserSubscriptionDelta(task.PrivateData.SubscriptionId, int64(delta))
 	}
@@ -136,6 +148,9 @@ func taskBillingOther(task *model.Task) map[string]interface{} {
 		other["is_model_mapped"] = true
 		other["upstream_model_name"] = props.UpstreamModelName
 	}
+	if taskIsEnterprise(task) {
+		other["billing_source"] = BillingSourceEnterprise
+	}
 	return other
 }
 
@@ -151,6 +166,23 @@ func taskModelName(task *model.Task) string {
 // 当异步任务失败时，将预扣的 quota 退还给用户（支持钱包和订阅），并退还令牌额度。
 func RefundTaskQuota(ctx context.Context, task *model.Task, reason string) {
 	quota := task.Quota
+	if taskIsEnterprise(task) {
+		other := taskBillingOther(task)
+		other["task_id"] = task.TaskID
+		other["reason"] = reason
+		model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
+			UserId:    task.UserId,
+			LogType:   model.LogTypeRefund,
+			Content:   "",
+			ChannelId: task.ChannelId,
+			ModelName: taskModelName(task),
+			Quota:     0,
+			TokenId:   task.PrivateData.TokenId,
+			Group:     task.Group,
+			Other:     other,
+		})
+		return
+	}
 	if quota == 0 {
 		return
 	}
@@ -186,6 +218,10 @@ func RefundTaskQuota(ctx context.Context, task *model.Task, reason string) {
 // reason 用于日志记录（例如 "token重算" 或 "adaptor调整"）。
 func RecalculateTaskQuota(ctx context.Context, task *model.Task, actualQuota int, reason string) {
 	if actualQuota <= 0 {
+		return
+	}
+	if taskIsEnterprise(task) {
+		logger.LogInfo(ctx, fmt.Sprintf("企业任务 %s 跳过旧额度差额结算（%s）", task.TaskID, reason))
 		return
 	}
 	preConsumedQuota := task.Quota

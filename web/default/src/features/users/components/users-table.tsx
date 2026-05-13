@@ -82,6 +82,7 @@ export function UsersTable() {
     columnFilters: [
       { columnId: 'status', searchKey: 'status', type: 'array' },
       { columnId: 'role', searchKey: 'role', type: 'array' },
+      { columnId: 'enterprise', searchKey: 'enterprise', type: 'array' },
       { columnId: 'group', searchKey: 'group', type: 'string' },
     ],
   })
@@ -192,6 +193,15 @@ export function UsersTable() {
             columnId: 'role',
             title: t('Role'),
             options: getUserRoleOptions(t),
+          },
+          {
+            columnId: 'enterprise',
+            title: t('Enterprise'),
+            options: [
+              { label: t('Enabled'), value: 'enabled' },
+              { label: t('Disabled'), value: 'disabled' },
+              { label: t('Not enabled'), value: 'none' },
+            ],
           },
         ],
       }}

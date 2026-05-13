@@ -411,6 +411,27 @@ func RelayMidjourney(c *gin.Context) {
 		})
 		return
 	}
+	if relayInfo.BillingSource == "" {
+		relayInfo.BillingSource = service.BillingSourceWallet
+		if account, ok, err := service.EnterpriseAccountForUser(relayInfo.UserId); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{
+				"description": fmt.Sprintf("failed to resolve enterprise account: %s", err.Error()),
+				"type":        "upstream_error",
+				"code":        4,
+			})
+			return
+		} else if ok {
+			if account.Status != model.EnterpriseAccountStatusEnabled {
+				c.JSON(http.StatusForbidden, gin.H{
+					"description": "企业账户已关闭，禁止令牌调用",
+					"type":        "insufficient_quota",
+					"code":        4,
+				})
+				return
+			}
+			relayInfo.BillingSource = service.BillingSourceEnterprise
+		}
+	}
 
 	var mjErr *dto.MidjourneyResponse
 	switch relayInfo.RelayMode {
@@ -590,6 +611,9 @@ func RelayTask(c *gin.Context) {
 			PerCallBilling:  common.StringsContains(constant.TaskPricePatches, relayInfo.OriginModelName) || relayInfo.PriceData.UsePrice,
 		}
 		task.Quota = result.Quota
+		if relayInfo.BillingSource == service.BillingSourceEnterprise {
+			task.Quota = 0
+		}
 		task.Data = result.TaskData
 		task.Action = relayInfo.Action
 		if insertErr := task.Insert(); insertErr != nil {

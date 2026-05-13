@@ -32,6 +32,7 @@ import { toast } from 'sonner'
 import { getUserModels, getUserGroups } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { cn } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth-store'
 import { useStatus } from '@/hooks/use-status'
 import { Button } from '@/components/ui/button'
 import {
@@ -123,9 +124,11 @@ export function ApiKeysMutateDrawer({
   const isUpdate = !!currentRow
   const { triggerRefresh } = useApiKeys()
   const { status } = useStatus()
+  const authUser = useAuthStore((state) => state.auth.user)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
   const defaultUseAutoGroup = status?.default_use_auto_group === true
+  const isEnterpriseUser = authUser?.is_enterprise_user === true
 
   // Fetch models
   const { data: modelsData } = useQuery({
@@ -164,25 +167,19 @@ export function ApiKeysMutateDrawer({
       getApiKey(currentRow.id).then((result) => {
         if (result.success && result.data) {
           form.reset(transformApiKeyToFormDefaults(result.data))
+          if (isEnterpriseUser) form.setValue('unlimited_quota', true)
         }
       })
     } else if (open && !isUpdate) {
       form.reset(getApiKeyFormDefaultValues(defaultUseAutoGroup && backendHasAuto))
+      // For create, reset to defaults
+      const defaults = getApiKeyFormDefaultValues(defaultUseAutoGroup)
+      form.reset({
+        ...defaults,
+        unlimited_quota: isEnterpriseUser ? true : defaults.unlimited_quota,
+      })
     }
-  }, [open, isUpdate, currentRow, form, defaultUseAutoGroup, backendHasAuto])
-
-  // Correct group after groups load: if the form value is not in available groups, fall back
-  useEffect(() => {
-    if (groups.length === 0) return
-    const currentGroup = form.getValues('group')
-    if (currentGroup && !groups.some((g) => g.value === currentGroup)) {
-      const fallback = groups.find((g) => g.value === 'default')?.value ?? groups[0]?.value ?? ''
-      form.setValue('group', fallback)
-      if (currentGroup === 'auto') {
-        form.setValue('cross_group_retry', false)
-      }
-    }
-  }, [groups, form])
+  }, [open, isUpdate, currentRow, form, defaultUseAutoGroup, isEnterpriseUser])
 
   const onSubmit = async (data: ApiKeyFormValues) => {
     setIsSubmitting(true)
@@ -448,11 +445,12 @@ export function ApiKeysMutateDrawer({
               )}
             </ApiKeyFormSection>
 
-            <ApiKeyFormSection
-              title={t('Quota Settings')}
-              description={t('Set quota amount and limits')}
-              icon={WalletCards}
-            >
+            {!isEnterpriseUser && (
+              <ApiKeyFormSection
+                title={t('Quota Settings')}
+                description={t('Set quota amount and limits')}
+                icon={WalletCards}
+              >
               {!unlimitedQuota && (
                 <FormField
                   control={form.control}
@@ -506,7 +504,22 @@ export function ApiKeysMutateDrawer({
                   </FormItem>
                 )}
               />
-            </ApiKeyFormSection>
+              </ApiKeyFormSection>
+            )}
+
+            {isEnterpriseUser && (
+              <ApiKeyFormSection
+                title={t('Enterprise Billing')}
+                description={t('Quota is managed by enterprise settlement')}
+                icon={WalletCards}
+              >
+                <div className='text-muted-foreground rounded-lg border px-3 py-2.5 text-xs'>
+                  {t(
+                    'Enterprise API keys use unlimited quota locally. Callable models are still restricted by enterprise model grants and active tariffs.'
+                  )}
+                </div>
+              </ApiKeyFormSection>
+            )}
 
             <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
               <section className='bg-card rounded-lg border'>

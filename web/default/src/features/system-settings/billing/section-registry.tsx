@@ -24,6 +24,8 @@ import { PaymentSettingsSection } from '../integrations/payment-settings-section
 import { RatioSettingsCard } from '../models/ratio-settings-card'
 import type { BillingSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
+import { EnterpriseBillsSection } from './enterprise-bills-section'
+import { EnterpriseTariffsSection } from './enterprise-tariffs-section'
 
 const getModelDefaults = (settings: BillingSettings) => ({
   ModelPrice: settings.ModelPrice,
@@ -189,6 +191,18 @@ const BILLING_SECTIONS = [
         }}
       />
     ),
+  },
+  {
+    id: 'enterprise-tariffs',
+    titleKey: 'Enterprise Tariffs',
+    descriptionKey: 'Configure enterprise account model tariffs',
+    build: () => <EnterpriseTariffsSection />,
+  },
+  {
+    id: 'enterprise-bills',
+    titleKey: 'Enterprise Bills',
+    descriptionKey: 'Review and acknowledge enterprise billing periods',
+    build: () => <EnterpriseBillsSection />,
   },
   {
     id: 'checkin',

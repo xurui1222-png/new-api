@@ -55,8 +55,8 @@ export function buildSearchParams(
         ...(commonFilters.group && { group: commonFilters.group }),
         ...(commonFilters.username && { username: commonFilters.username }),
         ...(commonFilters.requestId && { requestId: commonFilters.requestId }),
-        ...(commonFilters.upstreamRequestId && {
-          upstreamRequestId: commonFilters.upstreamRequestId,
+        ...(commonFilters.billingSource && {
+          billingSource: commonFilters.billingSource,
         }),
       }
     }
@@ -72,6 +72,9 @@ export function buildSearchParams(
       return {
         ...baseParams,
         ...(taskFilters.taskId && { filter: taskFilters.taskId }),
+        ...(taskFilters.billingSource && {
+          billingSource: taskFilters.billingSource,
+        }),
       }
     }
     default:

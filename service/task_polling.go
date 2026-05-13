@@ -541,6 +541,10 @@ func truncateBase64(s string) string {
 //  2. taskResult.TotalTokens > 0 → 按 token 重算
 //  3. 都不满足 → 保持预扣额度不变
 func settleTaskBillingOnComplete(ctx context.Context, adaptor TaskPollingAdaptor, task *model.Task, taskResult *relaycommon.TaskInfo) {
+	if taskIsEnterprise(task) {
+		settleEnterpriseTaskBillingOnComplete(ctx, task, taskResult)
+		return
+	}
 	// 0. 按次计费的任务不做差额结算
 	if bc := task.PrivateData.BillingContext; bc != nil && bc.PerCallBilling {
 		logger.LogInfo(ctx, fmt.Sprintf("任务 %s 按次计费，跳过差额结算", task.TaskID))
@@ -557,4 +561,38 @@ func settleTaskBillingOnComplete(ctx context.Context, adaptor TaskPollingAdaptor
 		return
 	}
 	// 3. 无调整，保持预扣额度
+}
+
+func settleEnterpriseTaskBillingOnComplete(ctx context.Context, task *model.Task, taskResult *relaycommon.TaskInfo) {
+	other := taskBillingOther(task)
+	other["task_id"] = task.TaskID
+	other["total_tokens"] = taskResult.TotalTokens
+
+	var settlement *EnterpriseSettlementResult
+	var settlementErr error
+	if taskResult.TotalTokens > 0 {
+		settlement, settlementErr = SettleEnterpriseTaskUsage(ctx, task, taskResult.TotalTokens)
+		if settlementErr != nil {
+			logger.LogError(ctx, fmt.Sprintf("error settling enterprise task billing task %s: %s", task.TaskID, settlementErr.Error()))
+			other = AddEnterpriseSettlementError(other, settlementErr)
+		} else {
+			other = AddEnterpriseBillingOtherInfo(other, settlement)
+		}
+	} else {
+		other = AddEnterpriseSettlementError(other, errors.New("enterprise task settlement skipped because total_tokens is empty"))
+	}
+
+	model.UpdateUserUsedQuotaAndRequestCount(task.UserId, 0)
+	model.UpdateChannelUsedQuota(task.ChannelId, 0)
+	model.RecordTaskBillingLog(model.RecordTaskBillingLogParams{
+		UserId:    task.UserId,
+		LogType:   model.LogTypeConsume,
+		Content:   "enterprise task settlement",
+		ChannelId: task.ChannelId,
+		ModelName: taskModelName(task),
+		Quota:     0,
+		TokenId:   task.PrivateData.TokenId,
+		Group:     task.Group,
+		Other:     other,
+	})
 }

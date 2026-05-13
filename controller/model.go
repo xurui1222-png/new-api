@@ -200,6 +200,20 @@ func ListModels(c *gin.Context, modelType int) {
 		}
 	}
 
+	if available, err := service.EnterpriseAvailableModels(c.GetInt("id")); err == nil && available != nil {
+		allowed := make(map[string]bool, len(available))
+		for _, modelName := range available {
+			allowed[modelName] = true
+		}
+		filtered := make([]dto.OpenAIModels, 0, len(userOpenAiModels))
+		for _, aiModel := range userOpenAiModels {
+			if allowed[aiModel.Id] {
+				filtered = append(filtered, aiModel)
+			}
+		}
+		userOpenAiModels = filtered
+	}
+
 	switch modelType {
 	case constant.ChannelTypeAnthropic:
 		useranthropicModels := make([]dto.AnthropicModel, len(userOpenAiModels))
@@ -210,6 +224,15 @@ func ListModels(c *gin.Context, modelType int) {
 				DisplayName: model.Id,
 				Type:        "model",
 			}
+		}
+		if len(useranthropicModels) == 0 {
+			c.JSON(200, gin.H{
+				"data":     useranthropicModels,
+				"first_id": "",
+				"has_more": false,
+				"last_id":  "",
+			})
+			return
 		}
 		c.JSON(200, gin.H{
 			"data":     useranthropicModels,
@@ -246,6 +269,13 @@ func ChannelListModels(c *gin.Context) {
 }
 
 func DashboardListModels(c *gin.Context) {
+	if available, err := service.EnterpriseAvailableModels(c.GetInt("id")); err == nil && available != nil {
+		c.JSON(200, gin.H{
+			"success": true,
+			"data":    available,
+		})
+		return
+	}
 	c.JSON(200, gin.H{
 		"success": true,
 		"data":    channelId2Models,

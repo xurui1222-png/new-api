@@ -41,11 +41,9 @@ var buildFS embed.FS
 //go:embed web/default/dist/index.html
 var indexPage []byte
 
-//go:embed web/classic/dist
-var classicBuildFS embed.FS
-
-//go:embed web/classic/dist/index.html
-var classicIndexPage []byte
+// Classic UI is no longer maintained; keep classic theme requests on the
+// maintained default frontend so builds do not depend on web/classic/dist.
+var classicIndexPage = indexPage
 
 func main() {
 	startTime := time.Now()
@@ -118,6 +116,9 @@ func main() {
 
 	// Subscription quota reset task (daily/weekly/monthly/custom)
 	service.StartSubscriptionQuotaResetTask()
+
+	// Enterprise prepaid grace-period start and monthly bill generation task
+	service.StartEnterpriseMaintenanceTask()
 
 	// Wire task polling adaptor factory (breaks service -> relay import cycle)
 	service.GetTaskAdaptorFunc = func(platform constant.TaskPlatform) service.TaskPollingAdaptor {
@@ -193,7 +194,6 @@ func main() {
 	router.SetRouter(server, router.ThemeAssets{
 		DefaultBuildFS:   buildFS,
 		DefaultIndexPage: indexPage,
-		ClassicBuildFS:   classicBuildFS,
 		ClassicIndexPage: classicIndexPage,
 	})
 	var port = os.Getenv("PORT")

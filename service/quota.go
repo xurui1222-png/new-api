@@ -223,11 +223,21 @@ func PostWssConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, mod
 		logger.LogError(ctx, fmt.Sprintf("total tokens is 0, cannot consume quota, userId %d, channelId %d, "+
 			"tokenId %d, model %s， pre-consumed quota %d", relayInfo.UserId, relayInfo.ChannelId, relayInfo.TokenId, modelName, relayInfo.FinalPreConsumedQuota))
 	} else {
-		model.UpdateUserUsedQuotaAndRequestCount(relayInfo.UserId, quota)
-		model.UpdateChannelUsedQuota(relayInfo.ChannelId, quota)
+		UpdateQuotaForBillingSource(relayInfo, quota)
 	}
 
-	if err := SettleBilling(ctx, relayInfo, quota); err != nil {
+	settleQuota, enterpriseSettlement, enterpriseSettlementErr := SettleEnterpriseOrWalletQuota(ctx, relayInfo, quota, func() (*EnterpriseSettlementResult, error) {
+		enterpriseUsage := &dto.Usage{
+			PromptTokens:     usage.InputTokens,
+			CompletionTokens: usage.OutputTokens,
+			TotalTokens:      usage.TotalTokens,
+			InputTokens:      usage.InputTokens,
+			OutputTokens:     usage.OutputTokens,
+		}
+		return SettleEnterpriseTextUsage(ctx, relayInfo, enterpriseUsage, quota)
+	})
+
+	if err := SettleBilling(ctx, relayInfo, settleQuota); err != nil {
 		logger.LogError(ctx, "error settling billing: "+err.Error())
 	}
 
@@ -239,6 +249,10 @@ func PostWssConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, mod
 		completionRatio.InexactFloat64(), audioRatio.InexactFloat64(), audioCompletionRatio.InexactFloat64(), modelPrice, relayInfo.PriceData.GroupRatioInfo.GroupSpecialRatio)
 	if tieredResult != nil {
 		InjectTieredBillingInfo(other, relayInfo, tieredResult)
+	}
+	other = FinalizeEnterpriseLogInfo(relayInfo.BillingSource, other, enterpriseSettlement, enterpriseSettlementErr)
+	if relayInfo.BillingSource == BillingSourceEnterprise {
+		quota = 0
 	}
 	model.RecordConsumeLog(ctx, relayInfo.UserId, model.RecordConsumeLogParams{
 		ChannelId:        relayInfo.ChannelId,
@@ -344,11 +358,14 @@ func PostAudioConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, u
 		logger.LogError(ctx, fmt.Sprintf("total tokens is 0, cannot consume quota, userId %d, channelId %d, "+
 			"tokenId %d, model %s， pre-consumed quota %d", relayInfo.UserId, relayInfo.ChannelId, relayInfo.TokenId, relayInfo.OriginModelName, relayInfo.FinalPreConsumedQuota))
 	} else {
-		model.UpdateUserUsedQuotaAndRequestCount(relayInfo.UserId, quota)
-		model.UpdateChannelUsedQuota(relayInfo.ChannelId, quota)
+		UpdateQuotaForBillingSource(relayInfo, quota)
 	}
 
-	if err := SettleBilling(ctx, relayInfo, quota); err != nil {
+	settleQuota, enterpriseSettlement, enterpriseSettlementErr := SettleEnterpriseOrWalletQuota(ctx, relayInfo, quota, func() (*EnterpriseSettlementResult, error) {
+		return SettleEnterpriseTextUsage(ctx, relayInfo, usage, quota)
+	})
+
+	if err := SettleBilling(ctx, relayInfo, settleQuota); err != nil {
 		logger.LogError(ctx, "error settling billing: "+err.Error())
 	}
 
@@ -360,6 +377,10 @@ func PostAudioConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, u
 		completionRatio.InexactFloat64(), audioRatio.InexactFloat64(), audioCompletionRatio.InexactFloat64(), modelPrice, relayInfo.PriceData.GroupRatioInfo.GroupSpecialRatio)
 	if tieredResult != nil {
 		InjectTieredBillingInfo(other, relayInfo, tieredResult)
+	}
+	other = FinalizeEnterpriseLogInfo(relayInfo.BillingSource, other, enterpriseSettlement, enterpriseSettlementErr)
+	if relayInfo.BillingSource == BillingSourceEnterprise {
+		quota = 0
 	}
 	model.RecordConsumeLog(ctx, relayInfo.UserId, model.RecordConsumeLogParams{
 		ChannelId:        relayInfo.ChannelId,

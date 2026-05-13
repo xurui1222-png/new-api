@@ -65,6 +65,7 @@ import {
   transformUserToFormDefaults,
 } from '../lib'
 import { type User } from '../types'
+import { EnterpriseUserPanel } from './enterprise-user-panel'
 import { UserQuotaDialog } from './user-quota-dialog'
 import { useUsers } from './users-provider'
 
@@ -84,6 +85,7 @@ export function UsersMutateDrawer({
   const { triggerRefresh } = useUsers()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quotaDialogOpen, setQuotaDialogOpen] = useState(false)
+  const [loadedUser, setLoadedUser] = useState<User | null>(null)
 
   // Fetch groups
   const { data: groupsData } = useQuery({
@@ -105,11 +107,13 @@ export function UsersMutateDrawer({
       // For update, fetch fresh data
       getUser(currentRow.id).then((result) => {
         if (result.success && result.data) {
+          setLoadedUser(result.data)
           form.reset(transformUserToFormDefaults(result.data))
         }
       })
     } else if (open && !isUpdate) {
       // For create, reset to defaults
+      setLoadedUser(null)
       form.reset(USER_FORM_DEFAULT_VALUES)
     }
   }, [open, isUpdate, currentRow, form])
@@ -155,6 +159,7 @@ export function UsersMutateDrawer({
     if (!currentRow) return
     const result = await getUser(currentRow.id)
     if (result.success && result.data) {
+      setLoadedUser(result.data)
       form.reset(transformUserToFormDefaults(result.data))
     }
     triggerRefresh()
@@ -164,12 +169,13 @@ export function UsersMutateDrawer({
     <>
       <Sheet
         open={open}
-        onOpenChange={(v) => {
-          onOpenChange(v)
-          if (!v) {
-            form.reset()
-          }
-        }}
+          onOpenChange={(v) => {
+            onOpenChange(v)
+            if (!v) {
+              setLoadedUser(null)
+              form.reset()
+            }
+          }}
       >
         <SheetContent className='flex h-dvh w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-[600px]'>
           <SheetHeader className='border-b px-4 py-3 text-start sm:px-6 sm:py-4'>
@@ -398,6 +404,13 @@ export function UsersMutateDrawer({
               )}
 
               {/* Binding Information (Read-only) */}
+              {isUpdate && (
+                <EnterpriseUserPanel
+                  user={(loadedUser || currentRow) as User}
+                  onSuccess={refreshUserData}
+                />
+              )}
+
               {isUpdate && (
                 <div className='space-y-4'>
                   <h3 className='text-sm font-medium'>

@@ -366,11 +366,14 @@ func PostTextConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, us
 		extraContent = append(extraContent, "上游没有返回计费信息，无法扣费（可能是上游超时）")
 		logger.LogError(ctx, fmt.Sprintf("total tokens is 0, cannot consume quota, userId %d, channelId %d, tokenId %d, model %s， pre-consumed quota %d", relayInfo.UserId, relayInfo.ChannelId, relayInfo.TokenId, summary.ModelName, relayInfo.FinalPreConsumedQuota))
 	} else {
-		model.UpdateUserUsedQuotaAndRequestCount(relayInfo.UserId, summary.Quota)
-		model.UpdateChannelUsedQuota(relayInfo.ChannelId, summary.Quota)
+		UpdateQuotaForBillingSource(relayInfo, summary.Quota)
 	}
 
-	if err := SettleBilling(ctx, relayInfo, summary.Quota); err != nil {
+	settleQuota, enterpriseSettlement, enterpriseSettlementErr := SettleEnterpriseOrWalletQuota(ctx, relayInfo, summary.Quota, func() (*EnterpriseSettlementResult, error) {
+		return SettleEnterpriseTextUsage(ctx, relayInfo, originUsage, summary.Quota)
+	})
+
+	if err := SettleBilling(ctx, relayInfo, settleQuota); err != nil {
 		logger.LogError(ctx, "error settling billing: "+err.Error())
 	}
 
@@ -457,6 +460,10 @@ func PostTextConsumeQuota(ctx *gin.Context, relayInfo *relaycommon.RelayInfo, us
 	}
 	if tieredBillingApplied {
 		InjectTieredBillingInfo(other, relayInfo, tieredResult)
+	}
+	other = FinalizeEnterpriseLogInfo(relayInfo.BillingSource, other, enterpriseSettlement, enterpriseSettlementErr)
+	if relayInfo.BillingSource == BillingSourceEnterprise {
+		summary.Quota = 0
 	}
 
 	model.RecordConsumeLog(ctx, relayInfo.UserId, model.RecordConsumeLogParams{

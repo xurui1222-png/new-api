@@ -74,6 +74,13 @@ func Distribute() func(c *gin.Context) {
 				}
 			}
 
+			if modelRequest.Model != "" {
+				if _, err := service.EnsureEnterpriseModelAdmission(c.GetInt("id"), c.GetInt("token_id"), modelRequest.Model); err != nil {
+					abortWithOpenAiMessage(c, http.StatusForbidden, err.Error(), types.ErrorCodeAccessDenied)
+					return
+				}
+			}
+
 			if shouldSelectChannel {
 				if modelRequest.Model == "" {
 					abortWithOpenAiMessage(c, http.StatusBadRequest, i18n.T(c, i18n.MsgDistributorModelNameRequired))

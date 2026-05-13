@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { z } from 'zod'
+import type { EnterpriseAccount } from '@/features/enterprise/types'
 
 // ============================================================================
 // User Schema & Types
@@ -57,8 +58,13 @@ export const userSchema = z.object({
   last_login_at: z.number().optional(),
   DeletedAt: z.any().nullable().optional(),
   remark: z.string().optional(),
+  enterprise_account: z.any().nullable().optional(),
 })
-export type User = z.infer<typeof userSchema>
+export type User = z.infer<typeof userSchema> & {
+  enterprise_account?: EnterpriseAccount | null
+}
+
+export type UserWithEnterprise = User
 
 export const userListSchema = z.array(userSchema)
 

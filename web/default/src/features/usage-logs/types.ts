@@ -52,7 +52,7 @@ export interface CommonLogFilters extends CommonFilters {
   group?: string
   username?: string
   requestId?: string
-  upstreamRequestId?: string
+  billingSource?: string
 }
 
 /**
@@ -60,6 +60,7 @@ export interface CommonLogFilters extends CommonFilters {
  */
 export interface DrawingLogFilters extends CommonFilters {
   mjId?: string
+  billingSource?: string
 }
 
 /**
@@ -67,6 +68,7 @@ export interface DrawingLogFilters extends CommonFilters {
  */
 export interface TaskLogFilters extends CommonFilters {
   taskId?: string
+  billingSource?: string
 }
 
 /**
@@ -189,6 +191,10 @@ export interface LogOtherData {
   subscription_consumed?: number
   subscription_remain?: number
   subscription_total?: number
+  // Enterprise billing fields
+  enterprise_usage_id?: number
+  enterprise_amount_cents?: number
+  enterprise_settlement_error?: string
 }
 
 /**
@@ -248,6 +254,7 @@ export interface TaskLog {
   fail_reason?: string
   status: string // NOT_START, SUBMITTED, IN_PROGRESS, SUCCESS, FAILURE, QUEUED, UNKNOWN
   other?: string
+  billing_source?: string
   created_at?: number
   updated_at?: number
 }
@@ -268,7 +275,7 @@ export interface GetLogsParams {
   channel?: number
   group?: string
   request_id?: string
-  upstream_request_id?: string
+  billing_source?: string
 }
 
 export interface GetLogsResponse {
@@ -292,7 +299,7 @@ export interface GetLogStatsParams {
   channel?: number
   group?: string
   request_id?: string
-  upstream_request_id?: string
+  billing_source?: string
 }
 
 export interface GetLogStatsResponse {
@@ -325,6 +332,7 @@ export interface GetTaskLogsParams {
   task_id?: string
   start_timestamp?: number
   end_timestamp?: number
+  billing_source?: string
 }
 
 // ============================================================================

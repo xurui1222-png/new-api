@@ -250,6 +250,19 @@ function buildDetailSegments(
     })
   }
 
+  if (other.billing_source === 'enterprise') {
+    segments.unshift({
+      text: other.enterprise_settlement_error
+        ? t('Enterprise settlement error')
+        : `${t('Enterprise amount')}: ${
+            other.enterprise_amount_cents != null
+              ? `¥${(other.enterprise_amount_cents / 100).toFixed(2)}`
+              : '-'
+          }`,
+      danger: !!other.enterprise_settlement_error,
+    })
+  }
+
   return segments
 }
 
@@ -695,6 +708,34 @@ export function useCommonLogsColumns(isAdmin: boolean): ColumnDef<UsageLog>[] {
         const quota = row.getValue('quota') as number
         const other = parseLogOther(log.other)
         const isSubscription = other?.billing_source === 'subscription'
+        const isEnterprise = other?.billing_source === 'enterprise'
+
+        if (isEnterprise) {
+          const amount = other?.enterprise_amount_cents
+          return (
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span className='inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-xs font-medium text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300' />
+                  }
+                >
+                  <span
+                    className='size-1.5 rounded-full bg-sky-500'
+                    aria-hidden='true'
+                  />
+                  {t('Enterprise')}
+                </TooltipTrigger>
+                <TooltipContent>
+                  <span>
+                    {t('Enterprise amount')}:{' '}
+                    {amount != null ? `¥${(amount / 100).toFixed(2)}` : '-'}
+                  </span>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          )
+        }
 
         if (isSubscription) {
           return (

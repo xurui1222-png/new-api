@@ -46,6 +46,8 @@ export interface AuthUser {
   linux_do_id?: string
   setting?: Record<string, unknown> | string
   stripe_customer?: string
+  is_enterprise_user?: boolean
+  enterprise_account?: Record<string, unknown> | null
   sidebar_modules?: string
   permissions?: UserPermissions
 }

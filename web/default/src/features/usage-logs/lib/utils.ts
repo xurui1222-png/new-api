@@ -207,6 +207,9 @@ export function buildApiParams(config: {
     ...(searchParams.upstreamRequestId
       ? { upstream_request_id: String(searchParams.upstreamRequestId) }
       : {}),
+    ...(searchParams.billingSource
+      ? { billing_source: String(searchParams.billingSource) }
+      : {}),
     ...buildTimeRangeParams(searchParams, false),
   }
 
@@ -280,6 +283,9 @@ export async function fetchLogsByCategory(
       : {}),
     ...(logCategory === 'task'
       ? { task_id: searchParams.filter as string | undefined }
+      : {}),
+    ...(searchParams.billingSource
+      ? { billing_source: String(searchParams.billingSource) }
       : {}),
   }
 
