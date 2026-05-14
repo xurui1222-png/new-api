@@ -22,18 +22,30 @@ var TopUpLink = ""
 var themeValue atomic.Value // stores string; safe for concurrent read/write
 
 func init() {
-	themeValue.Store("classic")
+	themeValue.Store("default")
 }
 
 func GetTheme() string {
 	return themeValue.Load().(string)
 }
 
+func NormalizeFrontendTheme(t string) (string, bool) {
+	switch strings.TrimSpace(t) {
+	case "default", "/web/default", "web/default":
+		return "default", true
+	case "classic", "/web/classic", "web/classic":
+		return "classic", true
+	default:
+		return "", false
+	}
+}
+
 // SetTheme updates the frontend theme atomically.
-// Only "default" and "classic" are accepted; other values are silently ignored.
+// "default"/"classic" and their frontend resource paths are accepted; other
+// values are silently ignored.
 func SetTheme(t string) {
-	if t == "default" || t == "classic" {
-		themeValue.Store(t)
+	if normalized, ok := NormalizeFrontendTheme(t); ok {
+		themeValue.Store(normalized)
 	}
 }
 

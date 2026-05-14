@@ -108,6 +108,7 @@
     "Access Forbidden": "Access Forbidden",
     "Access Policy (JSON)": "Access Policy (JSON)",
     "Access previous conversations and start new ones.": "Access previous conversations and start new ones.",
+    "Access Restrictions": "Access Restrictions",
     "Access Token": "Access Token",
     "AccessKey / SecretAccessKey": "AccessKey / SecretAccessKey",
     "Account Binding Management": "Account Binding Management",
@@ -3307,6 +3308,7 @@
     "Response Time": "Response Time",
     "Responses API Version": "Responses API Version",
     "Restore defaults": "Restore defaults",
+    "Restrict this user to selected models within their available groups": "Restrict this user to selected models within their available groups",
     "Restrict user model request frequency (may impact high concurrency performance)": "Restrict user model request frequency (may impact high concurrency performance)",
     "Retain last N days": "Retain last N days",
     "Retain last N files": "Retain last N files",
@@ -3498,6 +3500,7 @@
     "Select locations": "Select locations",
     "Select Model": "Select Model",
     "Select models (empty for allow all)": "Select models (empty for allow all)",
+    "Select models (empty for no restriction)": "Select models (empty for no restriction)",
     "Select models and apply to channel models list.": "Select models and apply to channel models list.",
     "Select models or add custom ones": "Select models or add custom ones",
     "Select models to process. Unselected \"add\" models will be ignored.": "Select models to process. Unselected \"add\" models will be ignored.",
@@ -4211,6 +4214,7 @@
     "User Info Endpoint (Optional)": "User Info Endpoint (Optional)",
     "User Information": "User Information",
     "User Menu": "User Menu",
+    "User Model Whitelist": "User Model Whitelist",
     "User personal functions": "User personal functions",
     "User selectable": "User selectable",
     "User Subscription Management": "User Subscription Management",
@@ -4423,6 +4427,9 @@
     "Zero retention": "Zero retention",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "All models": "All models",
+    "Allowed Models": "Allowed Models",
+    "Leave empty to allow all models": "Leave empty to allow all models"
   }
 }

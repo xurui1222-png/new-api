@@ -72,6 +72,7 @@
   "price_xxx": "price_xxx",
   "QuantumNous": "QuantumNous",
   "Replicate": "Replicate",
+  "Select models (empty for no restriction)": "Select models (empty for no restriction)",
   "SiliconFlow": "SiliconFlow",
   "smtp.example.com": "smtp.example.com",
   "socks5://user:pass@host:port": "socks5://user:pass@host:port",
@@ -90,5 +91,8 @@
   "WeChat Pay": "WeChat Pay",
   "whsec_xxx": "whsec_xxx",
   "Xinference": "Xinference",
-  "Xunfei": "Xunfei"
+  "Xunfei": "Xunfei",
+  "All models": "All models",
+  "Allowed Models": "Allowed Models",
+  "Leave empty to allow all models": "Leave empty to allow all models"
 }

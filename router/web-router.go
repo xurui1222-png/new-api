@@ -3,6 +3,8 @@ package router
 import (
 	"embed"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/QuantumNous/new-api/common"
@@ -17,13 +19,12 @@ import (
 type ThemeAssets struct {
 	DefaultBuildFS   embed.FS
 	DefaultIndexPage []byte
-	ClassicBuildFS   embed.FS
-	ClassicIndexPage []byte
+	ClassicBuildPath string
 }
 
 func SetWebRouter(router *gin.Engine, assets ThemeAssets) {
 	defaultFS := common.EmbedFolder(assets.DefaultBuildFS, "web/default/dist")
-	classicFS := common.EmbedFolder(assets.ClassicBuildFS, "web/classic/dist")
+	classicFS, classicIndexPage := loadClassicAssets(assets.ClassicBuildPath)
 	themeFS := common.NewThemeAwareFS(defaultFS, classicFS)
 
 	router.Use(gzip.Gzip(gzip.DefaultCompression))
@@ -37,10 +38,25 @@ func SetWebRouter(router *gin.Engine, assets ThemeAssets) {
 			return
 		}
 		c.Header("Cache-Control", "no-cache")
-		if common.GetTheme() == "classic" {
-			c.Data(http.StatusOK, "text/html; charset=utf-8", assets.ClassicIndexPage)
-		} else {
-			c.Data(http.StatusOK, "text/html; charset=utf-8", assets.DefaultIndexPage)
+		if common.GetTheme() == "classic" && classicIndexPage != nil {
+			c.Data(http.StatusOK, "text/html; charset=utf-8", classicIndexPage)
+			return
 		}
+		c.Data(http.StatusOK, "text/html; charset=utf-8", assets.DefaultIndexPage)
 	})
+}
+
+func loadClassicAssets(buildPath string) (static.ServeFileSystem, []byte) {
+	if buildPath == "" {
+		return nil, nil
+	}
+	info, err := os.Stat(buildPath)
+	if err != nil || !info.IsDir() {
+		return nil, nil
+	}
+	indexPage, err := os.ReadFile(filepath.Join(buildPath, "index.html"))
+	if err != nil {
+		return nil, nil
+	}
+	return static.LocalFile(buildPath, false), indexPage
 }

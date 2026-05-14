@@ -330,23 +330,15 @@ func (token *Token) Delete() (err error) {
 }
 
 func (token *Token) IsModelLimitsEnabled() bool {
-	return token.ModelLimitsEnabled
+	return IsModelLimitsEffective(token.ModelLimitsEnabled, token.ModelLimits)
 }
 
 func (token *Token) GetModelLimits() []string {
-	if token.ModelLimits == "" {
-		return []string{}
-	}
-	return strings.Split(token.ModelLimits, ",")
+	return ParseModelLimits(token.ModelLimits)
 }
 
 func (token *Token) GetModelLimitsMap() map[string]bool {
-	limits := token.GetModelLimits()
-	limitsMap := make(map[string]bool)
-	for _, limit := range limits {
-		limitsMap[limit] = true
-	}
-	return limitsMap
+	return ModelLimitsMap(token.ModelLimits)
 }
 
 func DisableModelLimits(tokenId int) error {

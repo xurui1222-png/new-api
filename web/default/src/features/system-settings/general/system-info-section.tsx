@@ -49,7 +49,7 @@ import { useUpdateOption } from '../hooks/use-update-option'
 
 const _systemInfoSchema = z.object({
   theme: z.object({
-    frontend: z.enum(['default', 'classic']),
+    frontend: z.enum(['/web/default', '/web/classic']),
   }),
   SystemName: z.string().min(1),
   ServerAddress: z.string().optional(),
@@ -66,7 +66,11 @@ const _systemInfoSchema = z.object({
 type SystemInfoFormValues = z.infer<typeof _systemInfoSchema>
 
 type SystemInfoSectionProps = {
-  defaultValues: SystemInfoFormValues
+  defaultValues: Omit<SystemInfoFormValues, 'theme'> & {
+    theme?: {
+      frontend?: string
+    }
+  }
 }
 
 function normalizeValue(value: unknown): string {
@@ -81,7 +85,10 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
   const normalizedDefaults: SystemInfoFormValues = {
     theme: {
       frontend:
-        defaultValues.theme?.frontend === 'classic' ? 'classic' : 'default',
+        defaultValues.theme?.frontend === 'classic' ||
+        defaultValues.theme?.frontend === '/web/classic'
+          ? '/web/classic'
+          : '/web/default',
     },
     SystemName: normalizeValue(defaultValues.SystemName),
     ServerAddress: normalizeValue(defaultValues.ServerAddress),
@@ -97,7 +104,7 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
 
   const systemInfoSchemaWithI18n = z.object({
     theme: z.object({
-      frontend: z.enum(['default', 'classic']),
+      frontend: z.enum(['/web/default', '/web/classic']),
     }),
     SystemName: z.string().min(1, {
       error: () => t('System name is required'),
@@ -154,9 +161,12 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                   <FormLabel>{t('Frontend Theme')}</FormLabel>
                   <Select
                     items={[
-                      { value: 'default', label: t('Default (New Frontend)') },
                       {
-                        value: 'classic',
+                        value: '/web/default',
+                        label: t('Default (New Frontend)'),
+                      },
+                      {
+                        value: '/web/classic',
                         label: t('Classic (Legacy Frontend)'),
                       },
                     ]}
@@ -170,10 +180,10 @@ export function SystemInfoSection({ defaultValues }: SystemInfoSectionProps) {
                     </FormControl>
                     <SelectContent alignItemWithTrigger={false}>
                       <SelectGroup>
-                        <SelectItem value='default'>
+                        <SelectItem value='/web/default'>
                           {t('Default (New Frontend)')}
                         </SelectItem>
-                        <SelectItem value='classic'>
+                        <SelectItem value='/web/classic'>
                           {t('Classic (Legacy Frontend)')}
                         </SelectItem>
                       </SelectGroup>

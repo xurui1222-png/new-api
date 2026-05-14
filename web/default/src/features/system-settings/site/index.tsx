@@ -24,7 +24,7 @@ import {
 } from './section-registry.tsx'
 
 const defaultSiteSettings: SiteSettings = {
-  'theme.frontend': 'default',
+  'theme.frontend': '/web/default',
   Notice: '',
   SystemName: 'New API',
   Logo: '',

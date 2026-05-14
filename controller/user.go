@@ -534,6 +534,9 @@ func GetUserModels(c *gin.Context) {
 			}
 		}
 	}
+	if model.IsModelLimitsEffective(user.ModelLimitsEnabled, user.ModelLimits) {
+		models = model.FilterModelsByLimit(models, model.ModelLimitsMap(user.ModelLimits))
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"success": true,
 		"message": "",

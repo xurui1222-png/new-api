@@ -67,9 +67,24 @@ func Distribute() func(c *gin.Context) {
 				if !ok {
 					tokenModelLimit = map[string]bool{}
 				}
-				matchName := ratio_setting.FormatMatchingModelName(modelRequest.Model) // match gpts & thinking-*
-				if _, ok := tokenModelLimit[matchName]; !ok {
+				if !model.IsModelInLimit(modelRequest.Model, tokenModelLimit) {
 					abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorTokenModelForbidden, map[string]any{"Model": modelRequest.Model}))
+					return
+				}
+			}
+			userModelLimitEnabled := common.GetContextKeyBool(c, constant.ContextKeyUserModelLimitEnabled)
+			if userModelLimitEnabled {
+				s, ok := common.GetContextKey(c, constant.ContextKeyUserModelLimit)
+				if !ok {
+					abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorUserNoModelAccess))
+					return
+				}
+				userModelLimit, ok := s.(map[string]bool)
+				if !ok {
+					userModelLimit = map[string]bool{}
+				}
+				if !model.IsModelInLimit(modelRequest.Model, userModelLimit) {
+					abortWithOpenAiMessage(c, http.StatusForbidden, i18n.T(c, i18n.MsgDistributorUserModelForbidden, map[string]any{"Model": modelRequest.Model}))
 					return
 				}
 			}

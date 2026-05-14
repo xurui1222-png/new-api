@@ -108,6 +108,7 @@
     "Access Forbidden": "アクセス禁止",
     "Access Policy (JSON)": "アクセスポリシー (JSON)",
     "Access previous conversations and start new ones.": "以前の会話にアクセスし、新しい会話を開始します。",
+    "Access Restrictions": "アクセス制限",
     "Access Token": "アクセストークン",
     "AccessKey / SecretAccessKey": "AccessKey/SecretAccessKey",
     "Account Binding Management": "アカウント連携管理",
@@ -3307,6 +3308,7 @@
     "Response Time": "応答時間",
     "Responses API Version": "応答APIバージョン",
     "Restore defaults": "既定に戻す",
+    "Restrict this user to selected models within their available groups": "このユーザーを利用可能なグループ内の選択したモデルに制限します",
     "Restrict user model request frequency (may impact high concurrency performance)": "ユーザーモデルのリクエスト頻度を制限する（高並行性パフォーマンスに影響を与える可能性があります）",
     "Retain last N days": "最新N日間を保持",
     "Retain last N files": "最新N個のファイルを保持",
@@ -3498,6 +3500,7 @@
     "Select locations": "ロケーションを選択",
     "Select Model": "モデルを選択",
     "Select models (empty for allow all)": "モデルを選択 (すべて許可する場合は空)",
+    "Select models (empty for no restriction)": "Select models (empty for no restriction)",
     "Select models and apply to channel models list.": "モデルを選択し、チャンネルモデルリストに適用します。",
     "Select models or add custom ones": "モデルを選択するか、カスタムモデルを追加",
     "Select models to process. Unselected \"add\" models will be ignored.": "処理するモデルを選択してください。未選択の「追加」モデルは無視されます。",
@@ -4211,6 +4214,7 @@
     "User Info Endpoint (Optional)": "ユーザー情報エンドポイント（オプション）",
     "User Information": "ユーザー情報",
     "User Menu": "ユーザーメニュー",
+    "User Model Whitelist": "ユーザーモデルホワイトリスト",
     "User personal functions": "ユーザー個人機能",
     "User selectable": "ユーザー選択可",
     "User Subscription Management": "ユーザーサブスクリプション管理",
@@ -4423,6 +4427,9 @@
     "Zero retention": "データ保持なし",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V 4",
-    "Zoom": "ズーム"
+    "Zoom": "ズーム",
+    "All models": "All models",
+    "Allowed Models": "Allowed Models",
+    "Leave empty to allow all models": "Leave empty to allow all models"
   }
 }

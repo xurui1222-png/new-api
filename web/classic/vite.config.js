@@ -51,10 +51,31 @@ export default defineConfig({
       },
     },
     react(),
-    vitePluginSemi({
-      cssLayer: true,
-    }),
+    vitePluginSemi(),
+    {
+      name: 'resolve-tilde-scss',
+      enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('.scss')) {
+          return {
+            code: code.replace(
+              /@import\s+['"]~@douyinfe\//g,
+              `@import '@douyinfe/`,
+            ),
+            map: null,
+          };
+        }
+        return null;
+      },
+    },
   ],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        silenceDeprecations: ['import'],
+      },
+    },
+  },
   optimizeDeps: {
     force: true,
     esbuildOptions: {

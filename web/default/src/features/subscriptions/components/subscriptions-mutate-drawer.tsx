@@ -51,6 +51,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
+import { MultiSelect } from '@/components/multi-select'
+import { getAllModels } from '@/lib/api'
 import { createPlan, updatePlan, getGroups } from '../api'
 import { getDurationUnitOptions, getResetPeriodOptions } from '../constants'
 import {
@@ -79,6 +81,7 @@ export function SubscriptionsMutateDrawer({
   const { triggerRefresh } = useSubscriptions()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [groupOptions, setGroupOptions] = useState<string[]>([])
+  const [modelOptions, setModelOptions] = useState<string[]>([])
 
   const schema = getPlanFormSchema(t)
   const form = useForm<PlanFormValues>({
@@ -96,6 +99,11 @@ export function SubscriptionsMutateDrawer({
       getGroups()
         .then((res) => {
           if (res.success) setGroupOptions(res.data || [])
+        })
+        .catch(() => {})
+      getAllModels()
+        .then((res) => {
+          if (res.success && res.data) setModelOptions(res.data)
         })
         .catch(() => {})
     }
@@ -312,6 +320,31 @@ export function SubscriptionsMutateDrawer({
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name='model_limits'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Allowed Models')}</FormLabel>
+                    <FormControl>
+                      <MultiSelect
+                        options={modelOptions.map((m) => ({
+                          value: m,
+                          label: m,
+                        }))}
+                        selected={field.value || []}
+                        onChange={field.onChange}
+                        placeholder={t('Select models (empty for no restriction)')}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      {t('Leave empty to allow all models')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <FormField

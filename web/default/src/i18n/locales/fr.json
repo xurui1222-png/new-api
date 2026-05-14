@@ -108,6 +108,7 @@
     "Access Forbidden": "Accès interdit",
     "Access Policy (JSON)": "Politique d'accès (JSON)",
     "Access previous conversations and start new ones.": "Accéder aux conversations précédentes et en démarrer de nouvelles.",
+    "Access Restrictions": "Restrictions d'accès",
     "Access Token": "Jeton d'accès",
     "AccessKey / SecretAccessKey": "AccessKey / SecretAccessKey",
     "Account Binding Management": "Gestion des liaisons de compte",
@@ -3307,6 +3308,7 @@
     "Response Time": "Temps de réponse",
     "Responses API Version": "Version de l'API des réponses",
     "Restore defaults": "Restaurer les paramètres par défaut",
+    "Restrict this user to selected models within their available groups": "Restreindre cet utilisateur aux modèles sélectionnés dans ses groupes disponibles",
     "Restrict user model request frequency (may impact high concurrency performance)": "Restreindre la fréquence des requêtes du modèle utilisateur (peut impacter les performances en cas de forte concurrence)",
     "Retain last N days": "Conserver les N derniers jours",
     "Retain last N files": "Conserver les N derniers fichiers",
@@ -3498,6 +3500,7 @@
     "Select locations": "Sélectionner des emplacements",
     "Select Model": "Sélectionner le modèle",
     "Select models (empty for allow all)": "Sélectionner les modèles (vide pour autoriser tout)",
+    "Select models (empty for no restriction)": "Select models (empty for no restriction)",
     "Select models and apply to channel models list.": "Sélectionnez les modèles et appliquez-les à la liste des modèles de canaux.",
     "Select models or add custom ones": "Sélectionner des modèles ou en ajouter des personnalisés",
     "Select models to process. Unselected \"add\" models will be ignored.": "Sélectionnez les modèles à traiter. Les modèles « ajout » non sélectionnés seront ignorés.",
@@ -4211,6 +4214,7 @@
     "User Info Endpoint (Optional)": "Point de terminaison d'informations utilisateur (Facultatif)",
     "User Information": "Informations utilisateur",
     "User Menu": "Menu utilisateur",
+    "User Model Whitelist": "Liste blanche de modèles utilisateur",
     "User personal functions": "Fonctions personnelles de l'utilisateur",
     "User selectable": "Sélectionnable par l'utilisateur",
     "User Subscription Management": "Gestion des abonnements utilisateur",
@@ -4423,6 +4427,9 @@
     "Zero retention": "Aucune rétention",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "All models": "All models",
+    "Allowed Models": "Allowed Models",
+    "Leave empty to allow all models": "Leave empty to allow all models"
   }
 }

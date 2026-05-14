@@ -82,6 +82,7 @@
   "price_xxx": "price_xxx",
   "QuantumNous": "QuantumNous",
   "Replicate": "Replicate",
+  "Select models (empty for no restriction)": "Select models (empty for no restriction)",
   "Separate image/audio prices are enabled.": "Separate image/audio prices are enabled.",
   "Set separate prices for cache reads and writes.": "Set separate prices for cache reads and writes.",
   "SiliconFlow": "SiliconFlow",
@@ -105,5 +106,8 @@
   "whsec_xxx": "whsec_xxx",
   "Xinference": "Xinference",
   "Xunfei": "Xunfei",
-  "Zhipu V4": "Zhipu V4"
+  "Zhipu V4": "Zhipu V4",
+  "All models": "All models",
+  "Allowed Models": "Allowed Models",
+  "Leave empty to allow all models": "Leave empty to allow all models"
 }

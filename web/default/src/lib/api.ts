@@ -189,6 +189,26 @@ export async function getUserModels(): Promise<{
   return res.data
 }
 
+// Get all system models (flattened from all channels)
+export async function getAllModels(): Promise<{
+  success: boolean
+  message?: string
+  data?: string[]
+}> {
+  const res = await api.get('/api/models')
+  // API returns { success, data: { channelId: string[], ... } }
+  // Flatten to a unique model name array
+  const body = res.data
+  if (body?.success && body?.data) {
+    const modelMap = body.data as Record<string, string[]>
+    const allModels = Array.from(
+      new Set(Object.values(modelMap).flat())
+    ).sort()
+    return { success: true, data: allModels }
+  }
+  return body
+}
+
 // Get user groups with descriptions and ratios
 export async function getUserGroups(): Promise<{
   success: boolean

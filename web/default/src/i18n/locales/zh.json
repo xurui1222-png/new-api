@@ -108,6 +108,7 @@
     "Access Forbidden": "禁止访问",
     "Access Policy (JSON)": "访问策略 (JSON)",
     "Access previous conversations and start new ones.": "访问之前的对话并开始新的对话。",
+    "Access Restrictions": "访问限制",
     "Access Token": "访问令牌",
     "AccessKey / SecretAccessKey": "AccessKey / SecretAccessKey",
     "Account Binding Management": "账户绑定管理",
@@ -3307,6 +3308,7 @@
     "Response Time": "响应时间",
     "Responses API Version": "响应 API 版本",
     "Restore defaults": "恢复默认",
+    "Restrict this user to selected models within their available groups": "将该用户限制为其可用分组内选中的模型",
     "Restrict user model request frequency (may impact high concurrency performance)": "限制用户模型请求频率（可能会影响高并发性能）",
     "Retain last N days": "保留最近N天",
     "Retain last N files": "保留最近 N 个文件",
@@ -3498,6 +3500,7 @@
     "Select locations": "选择位置",
     "Select Model": "选择模型",
     "Select models (empty for allow all)": "选择模型（留空表示允许所有）",
+    "Select models (empty for no restriction)": "选择模型（不选表示不限制）",
     "Select models and apply to channel models list.": "选择模型并应用到渠道模型列表。",
     "Select models or add custom ones": "选择模型或添加自定义模型",
     "Select models to process. Unselected \"add\" models will be ignored.": "勾选要处理的模型，未勾选的「新增」模型将作为忽略处理。",
@@ -4211,6 +4214,7 @@
     "User Info Endpoint (Optional)": "用户信息端点（可选）",
     "User Information": "用户信息",
     "User Menu": "用户菜单",
+    "User Model Whitelist": "用户模型白名单",
     "User personal functions": "用户个人功能",
     "User selectable": "用户可选",
     "User Subscription Management": "用户订阅管理",
@@ -4423,6 +4427,9 @@
     "Zero retention": "零数据保留",
     "Zhipu": "智谱",
     "Zhipu V4": "智谱 V4",
-    "Zoom": "缩放"
+    "Zoom": "缩放",
+    "All models": "所有模型",
+    "Allowed Models": "允许的模型",
+    "Leave empty to allow all models": "留空表示允许所有模型"
   }
 }

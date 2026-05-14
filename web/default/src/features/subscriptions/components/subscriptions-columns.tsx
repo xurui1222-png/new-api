@@ -19,6 +19,11 @@ For commercial licensing, please contact support@quantumnous.com
 import { useMemo } from 'react'
 import { type ColumnDef } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/components/ui/tooltip'
 import { DataTableColumnHeader } from '@/components/data-table'
 import { GroupBadge } from '@/components/group-badge'
 import { StatusBadge } from '@/components/status-badge'
@@ -199,6 +204,40 @@ export function useSubscriptionsColumns(): ColumnDef<PlanRecord>[] {
           return <GroupBadge group={group} />
         },
         size: 100,
+      },
+      {
+        id: 'model_limits',
+        meta: { label: t('Allowed Models'), mobileHidden: true },
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title={t('Allowed Models')} />
+        ),
+        cell: ({ row }) => {
+          const limits = row.original.plan.model_limits || ''
+          if (!limits) {
+            return (
+              <span className='text-muted-foreground'>
+                {t('All models')}
+              </span>
+            )
+          }
+          const models = limits.split(',').filter(Boolean)
+          const display = models.slice(0, 3)
+          const remaining = models.length - 3
+          return (
+            <Tooltip>
+              <TooltipTrigger render={<span className='cursor-help' />}>
+                <span className='text-muted-foreground'>
+                  {display.join(', ')}
+                  {remaining > 0 && ` +${remaining}`}
+                </span>
+              </TooltipTrigger>
+              <TooltipContent>
+                <p>{models.join(', ')}</p>
+              </TooltipContent>
+            </Tooltip>
+          )
+        },
+        size: 160,
       },
       {
         id: 'actions',

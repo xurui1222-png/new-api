@@ -506,6 +506,14 @@ const SubscriptionPlansCard = ({
                 const upgradeLabel = plan?.upgrade_group
                   ? `${t('升级分组')}: ${plan.upgrade_group}`
                   : null;
+                const modelLimitsStr = plan?.model_limits || '';
+                const modelsDisplay = modelLimitsStr
+                  ? modelLimitsStr.split(',').filter(Boolean).slice(0, 3).join(', ')
+                  : t('全部模型');
+                const modelExtra = modelLimitsStr
+                  ? modelLimitsStr.split(',').filter(Boolean).length - 3
+                  : 0;
+                const modelLabel = `${t('允许的模型')}: ${modelsDisplay}${modelExtra > 0 ? ` +${modelExtra}` : ''}`;
                 const resetLabel =
                   formatSubscriptionResetPeriod(plan, t) === t('不重置')
                     ? null
@@ -523,6 +531,7 @@ const SubscriptionPlansCard = ({
                     : { label: totalLabel },
                   limitLabel ? { label: limitLabel } : null,
                   upgradeLabel ? { label: upgradeLabel } : null,
+                  { label: modelLabel },
                 ].filter(Boolean);
 
                 return (

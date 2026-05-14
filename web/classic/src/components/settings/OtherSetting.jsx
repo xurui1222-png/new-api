@@ -294,7 +294,7 @@ const OtherSetting = () => {
           }));
           const res = await API.put('/api/option/', {
             key: 'theme.frontend',
-            value: 'default',
+            value: '/web/default',
           });
           const { success, message } = res.data;
           if (!success) {

@@ -95,9 +95,26 @@ const AddEditSubscriptionModal = ({
     max_purchase_per_user: 0,
     total_amount: 0,
     upgrade_group: '',
+    model_limits: [],
     stripe_price_id: '',
     creem_product_id: '',
   });
+
+  const parseModelLimits = (modelLimits) =>
+    String(modelLimits || '')
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const formatModelLimits = (modelLimits) => {
+    if (Array.isArray(modelLimits)) {
+      return modelLimits
+        .map((item) => String(item).trim())
+        .filter(Boolean)
+        .join(',');
+    }
+    return String(modelLimits || '').trim();
+  };
 
   const buildFormValues = () => {
     const base = getInitValues();
@@ -121,6 +138,7 @@ const AddEditSubscriptionModal = ({
         quotaToDisplayAmount(p.total_amount || 0).toFixed(2),
       ),
       upgrade_group: p.upgrade_group || '',
+      model_limits: parseModelLimits(p.model_limits),
       stripe_price_id: p.stripe_price_id || '',
       creem_product_id: p.creem_product_id || '',
     };
@@ -164,6 +182,7 @@ const AddEditSubscriptionModal = ({
           max_purchase_per_user: Number(values.max_purchase_per_user || 0),
           total_amount: displayAmountToQuota(values.total_amount),
           upgrade_group: values.upgrade_group || '',
+          model_limits: formatModelLimits(values.model_limits),
         },
       };
       if (editingPlan?.plan?.id) {
@@ -340,6 +359,19 @@ const AddEditSubscriptionModal = ({
                           </Select.Option>
                         ))}
                       </Form.Select>
+                    </Col>
+
+                    <Col span={12}>
+                      <Form.TagInput
+                        field='model_limits'
+                        label={t('允许的模型')}
+                        placeholder={t(
+                          '输入模型名称后回车（留空表示不限模型）',
+                        )}
+                        extraText={t(
+                          '留空表示允许所有模型，多个模型用回车分隔',
+                        )}
+                      />
                     </Col>
 
                     <Col span={12}>

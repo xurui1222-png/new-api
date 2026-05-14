@@ -108,6 +108,7 @@
     "Access Forbidden": "Доступ запрещен",
     "Access Policy (JSON)": "Политика доступа (JSON)",
     "Access previous conversations and start new ones.": "Доступ к предыдущим разговорам и начало новых.",
+    "Access Restrictions": "Ограничения доступа",
     "Access Token": "Токен доступа",
     "AccessKey / SecretAccessKey": "AccessKey / SecretAccessKey",
     "Account Binding Management": "Управление привязкой аккаунта",
@@ -3307,6 +3308,7 @@
     "Response Time": "Время ответа",
     "Responses API Version": "Версия API ответов",
     "Restore defaults": "Сбросить к значениям по умолчанию",
+    "Restrict this user to selected models within their available groups": "Ограничить пользователя выбранными моделями в доступных ему группах",
     "Restrict user model request frequency (may impact high concurrency performance)": "Ограничить частоту запросов пользовательских моделей (может повлиять на производительность при высокой конкуренции)",
     "Retain last N days": "Хранить последние N дней",
     "Retain last N files": "Хранить последние N файлов",
@@ -3498,6 +3500,7 @@
     "Select locations": "Выбрать локации",
     "Select Model": "Выбрать модель",
     "Select models (empty for allow all)": "Выбрать модели (пусто для разрешения всех)",
+    "Select models (empty for no restriction)": "Select models (empty for no restriction)",
     "Select models and apply to channel models list.": "Выберите модели и примените к списку моделей каналов.",
     "Select models or add custom ones": "Выбрать модели или добавить пользовательские",
     "Select models to process. Unselected \"add\" models will be ignored.": "Выберите модели для обработки. Невыбранные модели «добавить» будут проигнорированы.",
@@ -4211,6 +4214,7 @@
     "User Info Endpoint (Optional)": "Конечная точка информации о пользователе (необязательно)",
     "User Information": "Информация о пользователе",
     "User Menu": "Меню пользователя",
+    "User Model Whitelist": "Белый список моделей пользователя",
     "User personal functions": "Личные функции пользователя",
     "User selectable": "Доступно пользователю",
     "User Subscription Management": "Управление подписками пользователя",
@@ -4423,6 +4427,9 @@
     "Zero retention": "Без хранения данных",
     "Zhipu": "Zhipu",
     "Zhipu V4": "Zhipu V4",
-    "Zoom": "Zoom"
+    "Zoom": "Zoom",
+    "All models": "All models",
+    "Allowed Models": "Allowed Models",
+    "Leave empty to allow all models": "Leave empty to allow all models"
   }
 }

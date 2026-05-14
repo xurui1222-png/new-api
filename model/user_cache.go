@@ -15,13 +15,15 @@ import (
 
 // UserBase struct remains the same as it represents the cached data structure
 type UserBase struct {
-	Id       int    `json:"id"`
-	Group    string `json:"group"`
-	Email    string `json:"email"`
-	Quota    int    `json:"quota"`
-	Status   int    `json:"status"`
-	Username string `json:"username"`
-	Setting  string `json:"setting"`
+	Id                 int    `json:"id"`
+	Group              string `json:"group"`
+	Email              string `json:"email"`
+	Quota              int    `json:"quota"`
+	Status             int    `json:"status"`
+	Username           string `json:"username"`
+	Setting            string `json:"setting"`
+	ModelLimitsEnabled bool   `json:"model_limits_enabled"`
+	ModelLimits        string `json:"model_limits"`
 }
 
 func (user *UserBase) WriteContext(c *gin.Context) {
@@ -31,6 +33,11 @@ func (user *UserBase) WriteContext(c *gin.Context) {
 	common.SetContextKey(c, constant.ContextKeyUserEmail, user.Email)
 	common.SetContextKey(c, constant.ContextKeyUserName, user.Username)
 	common.SetContextKey(c, constant.ContextKeyUserSetting, user.GetSetting())
+	modelLimitsEnabled := IsModelLimitsEffective(user.ModelLimitsEnabled, user.ModelLimits)
+	common.SetContextKey(c, constant.ContextKeyUserModelLimitEnabled, modelLimitsEnabled)
+	if modelLimitsEnabled {
+		common.SetContextKey(c, constant.ContextKeyUserModelLimit, ModelLimitsMap(user.ModelLimits))
+	}
 }
 
 func (user *UserBase) GetSetting() dto.UserSetting {
@@ -106,13 +113,15 @@ func GetUserCache(userId int) (userCache *UserBase, err error) {
 
 	// Create cache object from user data
 	userCache = &UserBase{
-		Id:       user.Id,
-		Group:    user.Group,
-		Quota:    user.Quota,
-		Status:   user.Status,
-		Username: user.Username,
-		Setting:  user.Setting,
-		Email:    user.Email,
+		Id:                 user.Id,
+		Group:              user.Group,
+		Quota:              user.Quota,
+		Status:             user.Status,
+		Username:           user.Username,
+		Setting:            user.Setting,
+		Email:              user.Email,
+		ModelLimitsEnabled: user.ModelLimitsEnabled,
+		ModelLimits:        user.ModelLimits,
 	}
 
 	return userCache, nil

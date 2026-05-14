@@ -33,8 +33,11 @@ const (
 )
 
 var (
-	ErrSubscriptionOrderNotFound      = errors.New("subscription order not found")
-	ErrSubscriptionOrderStatusInvalid = errors.New("subscription order status invalid")
+	ErrSubscriptionOrderNotFound       = errors.New("subscription order not found")
+	ErrSubscriptionOrderStatusInvalid  = errors.New("subscription order status invalid")
+	ErrNoActiveSubscription            = errors.New("no active subscription")
+	ErrSubscriptionQuotaInsufficient   = errors.New("subscription quota insufficient")
+	ErrNoSubscriptionCoversModel       = errors.New("no active subscription covers this model")
 )
 
 const (
@@ -167,6 +170,9 @@ type SubscriptionPlan struct {
 
 	// Upgrade user group after purchase (empty = no change)
 	UpgradeGroup string `json:"upgrade_group" gorm:"type:varchar(64);default:''"`
+
+	// Model allowlist (comma-separated, empty = all models allowed)
+	ModelLimits string `json:"model_limits" gorm:"type:text;default:''"`
 
 	// Total quota (amount in quota units, 0 = unlimited)
 	TotalAmount int64 `json:"total_amount" gorm:"type:bigint;not null;default:0"`
@@ -1008,11 +1014,12 @@ func PreConsumeUserSubscription(requestId string, userId int, modelName string, 
 			Where("user_id = ? AND status = ? AND end_time > ?", userId, "active", now).
 			Order("end_time asc, id asc").
 			Find(&subs).Error; err != nil {
-			return errors.New("no active subscription")
+			return ErrNoActiveSubscription
 		}
 		if len(subs) == 0 {
-			return errors.New("no active subscription")
+			return ErrNoActiveSubscription
 		}
+		modelMatched := false
 		for _, candidate := range subs {
 			sub := candidate
 			plan, err := getSubscriptionPlanByIdTx(tx, sub.PlanId)
@@ -1022,6 +1029,16 @@ func PreConsumeUserSubscription(requestId string, userId int, modelName string, 
 			if err := maybeResetUserSubscriptionWithPlanTx(tx, &sub, plan, now); err != nil {
 				return err
 			}
+			// Check if plan's model_limits covers the requested model.
+			// Empty model_limits means all models are allowed.
+			// If modelName is empty (unknown model), skip filtering.
+			if modelName != "" && plan.ModelLimits != "" {
+				limitsMap := ModelLimitsMap(plan.ModelLimits)
+				if !IsModelInLimit(modelName, limitsMap) {
+					continue
+				}
+			}
+			modelMatched = true
 			usedBefore := sub.AmountUsed
 			if sub.AmountTotal > 0 {
 				remain := sub.AmountTotal - usedBefore
@@ -1062,7 +1079,10 @@ func PreConsumeUserSubscription(requestId string, userId int, modelName string, 
 			returnValue.AmountUsedAfter = sub.AmountUsed
 			return nil
 		}
-		return fmt.Errorf("subscription quota insufficient, need=%d", amount)
+		if !modelMatched {
+			return ErrNoSubscriptionCoversModel
+		}
+		return fmt.Errorf("%w, need=%d", ErrSubscriptionQuotaInsufficient, amount)
 	})
 	if err != nil {
 		return nil, err

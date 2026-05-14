@@ -517,6 +517,14 @@ export function SubscriptionPlansCard({
               const count = planPurchaseCountMap.get(plan.id) || 0
               const reached = limit > 0 && count >= limit
 
+              const modelLimits = plan.model_limits || ''
+              const modelsDisplay = modelLimits
+                ? modelLimits.split(',').filter(Boolean).slice(0, 3).join(', ')
+                : t('All models')
+              const modelExtra = modelLimits
+                ? modelLimits.split(',').filter(Boolean).length - 3
+                : 0
+
               const benefits = [
                 `${t('Validity Period')}: ${formatDuration(plan, t)}`,
                 formatResetPeriod(plan, t) !== t('No Reset')
@@ -525,6 +533,7 @@ export function SubscriptionPlansCard({
                 totalAmount > 0
                   ? `${t('Total Quota')}: ${formatQuota(totalAmount)}`
                   : `${t('Total Quota')}: ${t('Unlimited')}`,
+                `${t('Allowed Models')}: ${modelsDisplay}${modelExtra > 0 ? ` +${modelExtra}` : ''}`,
                 limit > 0 ? `${t('Purchase Limit')}: ${limit}` : null,
                 plan.upgrade_group
                   ? `${t('Upgrade Group')}: ${plan.upgrade_group}`

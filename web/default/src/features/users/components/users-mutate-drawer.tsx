@@ -16,13 +16,14 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { getAllModels } from '@/lib/api'
 import { getCurrencyDisplay, getCurrencyLabel } from '@/lib/currency'
 import { formatQuota, parseQuotaFromDollars } from '@/lib/format'
 import { Button } from '@/components/ui/button'
@@ -55,6 +56,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
+import { MultiSelect } from '@/components/multi-select'
 import { createUser, updateUser, getUser, getGroups } from '../api'
 import { BINDING_FIELDS, ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants'
 import {
@@ -85,6 +87,18 @@ export function UsersMutateDrawer({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [quotaDialogOpen, setQuotaDialogOpen] = useState(false)
 
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues: USER_FORM_DEFAULT_VALUES,
+  })
+
+  const { data: modelsData } = useQuery({
+    queryKey: ['all-models'],
+    queryFn: getAllModels,
+    enabled: open && isUpdate,
+    staleTime: 5 * 60 * 1000,
+  })
+
   // Fetch groups
   const { data: groupsData } = useQuery({
     queryKey: ['groups'],
@@ -93,11 +107,10 @@ export function UsersMutateDrawer({
   })
 
   const groups = groupsData?.data || []
-
-  const form = useForm<UserFormValues>({
-    resolver: zodResolver(userFormSchema),
-    defaultValues: USER_FORM_DEFAULT_VALUES,
-  })
+  const selectedModelLimits = form.watch('model_limits') || []
+  const modelOptions = useMemo(() => {
+    return Array.from(new Set([...(modelsData?.data || []), ...selectedModelLimits]))
+  }, [modelsData?.data, selectedModelLimits])
 
   // Load existing data when updating
   useEffect(() => {
@@ -390,6 +403,43 @@ export function UsersMutateDrawer({
                             rows={3}
                           />
                         </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
+
+              {isUpdate && (
+                <div className='space-y-4'>
+                  <h3 className='text-sm font-medium'>
+                    {t('Access Restrictions')}
+                  </h3>
+
+                  <FormField
+                    control={form.control}
+                    name='model_limits'
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('User Model Whitelist')}</FormLabel>
+                        <FormControl>
+                          <MultiSelect
+                            options={modelOptions.map((m) => ({
+                              label: m,
+                              value: m,
+                            }))}
+                            selected={field.value}
+                            onChange={field.onChange}
+                            placeholder={t(
+                              'Select models (empty for no restriction)'
+                            )}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          {t(
+                            'Restrict this user to selected models within their available groups'
+                          )}
+                        </FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}

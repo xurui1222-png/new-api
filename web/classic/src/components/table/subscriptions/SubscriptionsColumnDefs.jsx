@@ -91,6 +91,8 @@ const renderPlanTitle = (text, record, t) => {
         )}
         <Text type='tertiary'>{t('升级分组')}</Text>
         <Text>{plan?.upgrade_group ? plan.upgrade_group : t('不升级')}</Text>
+        <Text type='tertiary'>{t('允许的模型')}</Text>
+        <Text>{plan?.model_limits ? plan.model_limits : t('全部模型')}</Text>
         <Text type='tertiary'>{t('购买上限')}</Text>
         <Text>
           {plan?.max_purchase_per_user > 0
@@ -344,6 +346,26 @@ export const getSubscriptionsColumns = ({
       title: t('升级分组'),
       width: 100,
       render: (text, record) => renderUpgradeGroup(text, record, t),
+    },
+    {
+      title: t('允许的模型'),
+      width: 160,
+      render: (text, record) => {
+        const limits = record?.plan?.model_limits || '';
+        if (!limits) {
+          return <Text type='tertiary'>{t('全部模型')}</Text>;
+        }
+        const models = limits.split(',').filter(Boolean);
+        const display = models.slice(0, 2).join(', ');
+        const remaining = models.length - 2;
+        return (
+          <Tooltip content={<div style={{ maxWidth: 300 }}>{models.join(', ')}</div>}>
+            <Text type='secondary' style={{ cursor: 'help' }}>
+              {display}{remaining > 0 ? ` +${remaining}` : ''}
+            </Text>
+          </Tooltip>
+        );
+      },
     },
     {
       title: t('操作'),
